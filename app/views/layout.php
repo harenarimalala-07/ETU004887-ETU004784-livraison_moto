@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -41,4 +41,4 @@ button{margin-top:1rem;padding:.5rem 1.2rem;background:#222E76;color:#fff;border
 </nav>
 <?php endif; ?>
 <?= $content ?></body>
-</html>
+</html> -->
