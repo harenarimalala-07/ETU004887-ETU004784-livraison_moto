@@ -48,3 +48,9 @@ Pour créer la base de données de démonstration avec les données de test, uti
 - Le formulaire demande les dates et heures de début et de fin, la recette et le carburant.
 - La fin doit être strictement postérieure au début.
 - Une période chevauchant une autre tournée du même livreur avec une moto différente est refusée.
+
+
+## Étape 4 — Requêtes : bénéfices et rentabilité
+- `requetes.sql` : les quatre requêtes numérotées du sujet (liste journalière, bénéfice par moto, bénéfice par jour et classement des tournées par jour).
+- `docs/ETAPE_4.md` : explication des requêtes et procédure d'exécution avec SQLite.
+- Les kilomètres sont calculés en aller-retour, car `distances.distance_km` stocke la distance aller simple.
