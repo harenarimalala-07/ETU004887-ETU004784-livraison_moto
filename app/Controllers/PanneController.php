@@ -26,15 +26,21 @@ class PanneController
         $fin   = (string) $d->date_fin;
         $fin   = $fin === '' ? null : $fin;           // vide = panne toujours en cours
 
-        if ($debut === '') {
-            $this->index('La date de début est obligatoire.');
+        $motoId = (int) $d->moto_id;
+        $dateValide = static function (string $date): bool {
+            $objet = \DateTime::createFromFormat('!Y-m-d', $date);
+            return $objet !== false && $objet->format('Y-m-d') === $date;
+        };
+
+        if ($motoId <= 0 || !$dateValide($debut)) {
+            $this->index('Choisissez une moto et une date de début valide.');
             return;
         }
-        if ($fin !== null && $fin < $debut) {
-            $this->index('La date de fin doit être après la date de début.');
+        if ($fin !== null && (!$dateValide($fin) || $fin < $debut)) {
+            $this->index('La date de fin doit être valide et postérieure ou égale au début.');
             return;
         }
-        $this->model()->create((int) $d->moto_id, $debut, $fin);
+        $this->model()->create($motoId, $debut, $fin);
         Flight::redirect('/pannes?ok=1');
     }
 }

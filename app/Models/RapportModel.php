@@ -97,39 +97,35 @@ ORDER BY m.immatriculation
 SQL, ['date' => $date]);
     }
 
-    /** 6. Taux de pannes par mois et par moto (25 jours de travail par mois) */
+    /** 6. Taux de pannes par mois et par moto (25 jours de travail par mois).
+     * Une panne traversant deux mois est répartie entre les deux mois.
+     * Les jours sont comptés une seule fois par moto, même si des périodes se chevauchent.
+     */
     public function tauxPannes(): array
     {
         return $this->all(<<<'SQL'
-WITH RECURSIVE bornes AS (
-    SELECT MIN(date_debut) AS mini,
-           MAX(MAX(COALESCE(date_fin, date_debut)),
-               COALESCE((SELECT MAX(date(date_debut)) FROM tournees), date_debut)) AS maxi
+WITH RECURSIVE jours_panne(moto_id, jour, fin) AS (
+    SELECT moto_id, date(date_debut), date(COALESCE(date_fin, 'now'))
     FROM pannes
-),
-mois(debut) AS (
-    SELECT date(mini, 'start of month') FROM bornes WHERE mini IS NOT NULL
     UNION ALL
-    SELECT date(debut, '+1 month') FROM mois, bornes
-    WHERE date(debut, '+1 month') <= maxi
+    SELECT moto_id, date(jour, '+1 day'), fin
+    FROM jours_panne
+    WHERE jour < fin
 ),
-chev AS (  -- jours de panne de chaque panne dans chaque mois
-    SELECT mo.debut AS debut, p.moto_id AS moto_id,
-           MAX(0,
-               julianday(MIN(COALESCE(p.date_fin, date(mo.debut,'+1 month','-1 day')),
-                             date(mo.debut,'+1 month','-1 day')))
-             - julianday(MAX(p.date_debut, mo.debut)) + 1) AS jours
-    FROM mois mo JOIN pannes p
+comptage AS (
+    SELECT moto_id,
+           strftime('%Y-%m', jour) AS mois,
+           COUNT(DISTINCT jour) AS jours_panne
+    FROM jours_panne
+    GROUP BY moto_id, strftime('%Y-%m', jour)
 )
-SELECT strftime('%Y-%m', c.debut) AS mois,
+SELECT c.mois,
        m.immatriculation,
-       SUM(c.jours) AS jours_panne,
-       ROUND(MIN(100.0, 100.0 * SUM(c.jours) / 25), 2) AS taux_panne
-FROM chev c
+       c.jours_panne,
+       ROUND(MIN(100.0, 100.0 * c.jours_panne / 25), 2) AS taux_panne
+FROM comptage c
 JOIN motos m ON m.id_moto = c.moto_id
-GROUP BY mois, m.id_moto
-HAVING jours_panne > 0
-ORDER BY mois, m.immatriculation
+ORDER BY c.mois, m.immatriculation
 SQL);
     }
 

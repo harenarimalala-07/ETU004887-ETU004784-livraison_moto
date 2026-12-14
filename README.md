@@ -54,3 +54,11 @@ Pour créer la base de données de démonstration avec les données de test, uti
 - `requetes.sql` : les quatre requêtes numérotées du sujet (liste journalière, bénéfice par moto, bénéfice par jour et classement des tournées par jour).
 - `docs/ETAPE_4.md` : explication des requêtes et procédure d'exécution avec SQLite.
 - Les kilomètres sont calculés en aller-retour, car `distances.distance_km` stocke la distance aller simple.
+
+
+## Étape 5 — Pannes et disponibilité
+- `/pannes` : saisie et historique des périodes de panne.
+- `/disponibles?date=YYYY-MM-DD` : motos non en panne à la date choisie.
+- `/taux-pannes` : taux mensuel par moto, sur 25 jours de travail.
+- `docs/ETAPE_5.md` : explication du calcul et vérification manuelle du cas qui chevauche octobre et novembre.
+- Les jours de début et de fin sont inclus dans la période de panne. Une panne traversant deux mois est ventilée entre ces mois.
