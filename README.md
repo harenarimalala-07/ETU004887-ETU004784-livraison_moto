@@ -1,1 +1,43 @@
-# ETU004887-ETU004784-livraison_moto
+# Livraison moto – PHP Flight MVC + SQLite
+
+## Lancer
+    composer install            # si le dossier vendor/ manque
+    php database/init.php       # (re)crée database/app.sqlite avec insert_data.sql
+    php -S localhost:8000 -t public
+
+Connexion : `admin` / `admin123`
+
+## Structure
+- `database/schema.sql`   : tables (équivalent SQLite de livraison.sql Oracle)
+- `insert_data.sql`       : jeu de données de test (4 motos, 4 livreurs, 23 tournées, pannes...)
+- `database/insert_data.sql` : copie du script de données
+- `app/Models/RapportModel.php` : les 7 requêtes d'affichage
+- `app/Models/*Model.php` : saisie (tournées, pannes, paramètres de salaire)
+- `app/Controllers`, `app/views`, `app/config/routes.php`
+
+## Pages
+| URL | Demande du sujet |
+|---|---|
+| /tournees, /tournees/nouveau | saisie des tournées |
+| /jours | liste par jour : moto, livreur, km, recette, carburant |
+| /benefices | bénéfice par moto, par jour, tournées les plus rentables |
+| /pannes | saisie des pannes |
+| /disponibles?date=YYYY-MM-DD | motos disponibles à une date |
+| /taux-pannes | taux de pannes par mois et par moto (25 j/mois) |
+| /salaires | salaire journalier par livreur |
+| /parametres | taux 8 %/25 % et versement minimum par moto (historisés) |
+
+## Étape 1 — Conception et création de la base
+- `docs/regles_gestion.md` : règles de gestion.
+- `docs/MCD_livraison.pdf` / `docs/MCD_livraison.png` : modèle conceptuel de données.
+- `docs/MLD.md` : modèle logique de données.
+- `create_tables.sql` : script de création des tables SQLite (même schéma que `database/schema.sql`).
+- `docs/ETAPE_1.md` : état des livrables de cette étape.
+
+Pour créer la base de données de démonstration avec les données de test, utilisez `php database/init.php` comme indiqué plus haut. Attention : cette commande recrée la base `database/app.sqlite`.
+
+
+## Étape 2 — Insertion des données de test
+- `insert_data.sql` : données de test sur octobre et novembre 2026.
+- `docs/ETAPE_2.md` : détail des cas de test et commandes d'exécution.
+- `database/app.sqlite` : base SQLite initialisée avec ces données.

@@ -1,10 +1,5 @@
 <?php
-// Connexion MySQL / MariaDB (réglages par défaut de XAMPP / WAMP)
 return [
-    'db_host'    => '127.0.0.1',
-    'db_port'    => 3306,
-    'db_name'    => 'flight_demo',
-    'db_user'    => 'root',
-    'db_pass'    => '',
+    'db_dsn'     => 'sqlite:' . __DIR__ . '/../../database/app.sqlite',
     'views_path' => __DIR__ . '/../views',
 ];

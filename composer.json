@@ -1,5 +1,5 @@
 {
-    "name": "demo/flight-mysql",
+    "name": "demo/flight-sqlite",
     "authors": [
         {
             "name": "Rojo Raben",

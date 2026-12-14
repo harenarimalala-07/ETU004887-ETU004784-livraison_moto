@@ -1,14 +1,15 @@
 <?php
 require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../app/helpers.php';
 
 $config = require __DIR__ . '/../app/config/config.php';
 
-$dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
-    $config['db_host'], $config['db_port'], $config['db_name']);
+session_start();
 
-Flight::register('db', PDO::class, [$dsn, $config['db_user'], $config['db_pass']], function (PDO $pdo) {
+Flight::register('db', PDO::class, [$config['db_dsn']], function (PDO $pdo) {
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdo->exec('PRAGMA foreign_keys = ON');   // SQLite ne vérifie pas les clés étrangères sinon
 });
 Flight::set('flight.views.path', $config['views_path']);
 

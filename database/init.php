@@ -1,13 +1,12 @@
 <?php
-// Crée la base MySQL + la table + les données : php database/init.php
-// (MySQL doit être démarré : XAMPP / WAMP)
-$config = require __DIR__ . '/../app/config/config.php';
-
-$pdo = new PDO(
-    sprintf('mysql:host=%s;port=%d;charset=utf8mb4', $config['db_host'], $config['db_port']),
-    $config['db_user'],
-    $config['db_pass'],
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-);
+// Cree la base SQLite et charge le jeu de donnees de test : php database/init.php
+$file = __DIR__ . '/app.sqlite';
+if (file_exists($file)) {
+    unlink($file);
+}
+$pdo = new PDO('sqlite:' . $file);
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$pdo->exec('PRAGMA foreign_keys = ON');
 $pdo->exec(file_get_contents(__DIR__ . '/schema.sql'));
-echo "Base MySQL créée : " . $config['db_name'] . "\n";
+$pdo->exec(file_get_contents(dirname(__DIR__) . '/insert_data.sql'));
+echo "Base creee : database/app.sqlite\n";
