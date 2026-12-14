@@ -41,3 +41,10 @@ Pour créer la base de données de démonstration avec les données de test, uti
 - `insert_data.sql` : données de test sur octobre et novembre 2026.
 - `docs/ETAPE_2.md` : détail des cas de test et commandes d'exécution.
 - `database/app.sqlite` : base SQLite initialisée avec ces données.
+
+
+## Étape 3 — Formulaire et contrôles de saisie
+- `docs/ETAPE_3.md` : description du formulaire et des contrôles.
+- Le formulaire demande les dates et heures de début et de fin, la recette et le carburant.
+- La fin doit être strictement postérieure au début.
+- Une période chevauchant une autre tournée du même livreur avec une moto différente est refusée.

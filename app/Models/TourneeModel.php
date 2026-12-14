@@ -35,6 +35,30 @@ SQL)->fetchAll();
         ];
     }
 
+    /**
+     * Vérifie qu'un livreur n'a pas une autre tournée qui chevauche
+     * la période demandée avec une moto différente.
+     */
+    public function hasOverlappingTourWithDifferentMoto(
+        int $livreur, int $moto, string $debut, string $fin
+    ): bool {
+        $st = $this->db->prepare(<<<'SQL'
+SELECT COUNT(*)
+FROM tournees
+WHERE livreur_id = :livreur
+  AND moto_id <> :moto
+  AND date_debut < :fin
+  AND date_fin > :debut
+SQL);
+        $st->execute([
+            'livreur' => $livreur,
+            'moto' => $moto,
+            'debut' => $debut,
+            'fin' => $fin,
+        ]);
+        return (int) $st->fetchColumn() > 0;
+    }
+
     public function create(array $d): void
     {
         $st = $this->db->prepare(<<<'SQL'

@@ -35,7 +35,7 @@ CREATE TABLE tournees (
   recette    REAL NOT NULL DEFAULT 0 CHECK (recette >= 0),
   carburant  REAL NOT NULL DEFAULT 0 CHECK (carburant >= 0),
   FOREIGN KEY (depot_id, zone_id) REFERENCES distances(depot_id, zone_id),
-  CHECK (date_fin >= date_debut)
+  CHECK (date_fin > date_debut)
 );
 CREATE TABLE pannes (
   id_panne INTEGER PRIMARY KEY AUTOINCREMENT,
