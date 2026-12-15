@@ -60,20 +60,17 @@ $titre = $titre ?? 'Gestion Livraison Moto';
 <header>
     <h2>Gestion Livraison Moto</h2>
 
-    <?php if (!empty($_SESSION['user'])): ?>
-        <nav>
-            <a href="/">Accueil</a>
-            <a href="/tournees">Tournées</a>
-            <a href="/jours">Jours</a>
-            <a href="/benefices">Bénéfices</a>
-            <a href="/pannes">Pannes</a>
-            <a href="/disponibles">Disponibilité</a>
-            <a href="/taux-pannes">Taux de pannes</a>
-            <a href="/salaires">Salaires</a>
-            <a href="/parametres">Paramètres</a>
-            <a href="/logout">Déconnexion</a>
-        </nav>
-    <?php endif; ?>
+    <nav>
+        <a href="/">Accueil</a>
+        <a href="/tournees">Tournées</a>
+        <a href="/jours">Jours</a>
+        <a href="/benefices">Bénéfices</a>
+        <a href="/pannes">Pannes</a>
+        <a href="/disponibles">Disponibilité</a>
+        <a href="/taux-pannes">Taux de pannes</a>
+        <a href="/salaires">Salaires</a>
+        <a href="/parametres">Paramètres</a>
+    </nav>
 </header>
 
 <main>
