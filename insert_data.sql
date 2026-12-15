@@ -1,9 +1,9 @@
--- Donnees de test du projet Livraison moto (SQLite)
--- A executer apres create_tables.sql / database/schema.sql.
+USE livraison_moto;
+-- Donnees de test du projet Livraison moto (MySQL 8.0+)
+-- A executer apres create_tables.sql.
 -- Le script vide les anciennes donnees avant de charger ce jeu de test.
 
-PRAGMA foreign_keys = ON;
-BEGIN TRANSACTION;
+SET FOREIGN_KEY_CHECKS=0;
 
 DELETE FROM tournees;
 DELETE FROM pannes;
@@ -109,4 +109,4 @@ INSERT INTO versements_minimum (id_versement_min, moto_id, montant, date_debut_v
  (7, 3, 105000, '2026-11-01'),
  (8, 4, 95000,  '2026-11-01');
 
-COMMIT;
+SET FOREIGN_KEY_CHECKS=1;

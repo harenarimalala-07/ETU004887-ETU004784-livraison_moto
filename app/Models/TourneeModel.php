@@ -11,7 +11,7 @@ class TourneeModel
     {
         return $this->db->query(<<<'SQL'
 SELECT t.id_tournee, m.immatriculation,
-       l.nom || ' ' || l.prenom AS livreur,
+       CONCAT(l.nom, ' ', l.prenom) AS livreur,
        d.nom AS depot, z.nom AS zone, di.distance_km,
        t.date_debut, t.date_fin, t.recette, t.carburant
 FROM tournees t
@@ -29,7 +29,7 @@ SQL)->fetchAll();
     {
         return [
             'motos'    => $this->db->query('SELECT id_moto, immatriculation FROM motos ORDER BY immatriculation')->fetchAll(),
-            'livreurs' => $this->db->query("SELECT id_livreur, nom || ' ' || prenom AS nom FROM livreurs ORDER BY nom")->fetchAll(),
+            'livreurs' => $this->db->query("SELECT id_livreur, CONCAT(nom, ' ', prenom) AS nom FROM livreurs ORDER BY nom")->fetchAll(),
             'depots'   => $this->db->query('SELECT id_depot, nom FROM depots ORDER BY nom')->fetchAll(),
             'zones'    => $this->db->query('SELECT id_zone, nom FROM zones ORDER BY nom')->fetchAll(),
         ];

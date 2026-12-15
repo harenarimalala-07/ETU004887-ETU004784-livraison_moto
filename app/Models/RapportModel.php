@@ -19,9 +19,9 @@ class RapportModel
     public function parJour(): array
     {
         return $this->all(<<<'SQL'
-SELECT date(t.date_debut) AS jour,
+SELECT DATE(t.date_debut) AS jour,
        m.immatriculation,
-       l.nom || ' ' || l.prenom AS livreur,
+       CONCAT(l.nom, ' ', l.prenom) AS livreur,
        SUM(2 * d.distance_km) AS km,
        SUM(t.recette) AS recette,
        SUM(t.carburant) AS carburant
@@ -51,7 +51,7 @@ SQL);
     public function beneficeParJour(): array
     {
         return $this->all(<<<'SQL'
-SELECT date(date_debut) AS jour,
+SELECT DATE(date_debut) AS jour,
        SUM(recette) AS recette,
        SUM(carburant) AS carburant,
        SUM(recette - carburant) AS benefice
@@ -65,8 +65,8 @@ SQL);
     public function tourneesRentables(): array
     {
         return $this->all(<<<'SQL'
-SELECT date(t.date_debut) AS jour,
-       RANK() OVER (PARTITION BY date(t.date_debut)
+SELECT DATE(t.date_debut) AS jour,
+       RANK() OVER (PARTITION BY DATE(t.date_debut)
                     ORDER BY t.recette - t.carburant DESC) AS rang,
        t.id_tournee,
        m.immatriculation,
@@ -105,26 +105,18 @@ SQL, ['date' => $date]);
     {
         return $this->all(<<<'SQL'
 WITH RECURSIVE jours_panne(moto_id, jour, fin) AS (
-    SELECT moto_id, date(date_debut), date(COALESCE(date_fin, 'now'))
-    FROM pannes
+    SELECT moto_id, date_debut, COALESCE(date_fin, CURDATE()) FROM pannes
     UNION ALL
-    SELECT moto_id, date(jour, '+1 day'), fin
-    FROM jours_panne
-    WHERE jour < fin
-),
-comptage AS (
-    SELECT moto_id,
-           strftime('%Y-%m', jour) AS mois,
+    SELECT moto_id, DATE_ADD(jour, INTERVAL 1 DAY), fin
+    FROM jours_panne WHERE jour < fin
+), comptage AS (
+    SELECT moto_id, DATE_FORMAT(jour, '%Y-%m') AS mois,
            COUNT(DISTINCT jour) AS jours_panne
-    FROM jours_panne
-    GROUP BY moto_id, strftime('%Y-%m', jour)
+    FROM jours_panne GROUP BY moto_id, DATE_FORMAT(jour, '%Y-%m')
 )
-SELECT c.mois,
-       m.immatriculation,
-       c.jours_panne,
-       ROUND(MIN(100.0, 100.0 * c.jours_panne / 25), 2) AS taux_panne
-FROM comptage c
-JOIN motos m ON m.id_moto = c.moto_id
+SELECT c.mois, m.immatriculation, c.jours_panne,
+       ROUND(LEAST(100.0, 100.0 * c.jours_panne / 25), 2) AS taux_panne
+FROM comptage c JOIN motos m ON m.id_moto = c.moto_id
 ORDER BY c.mois, m.immatriculation
 SQL);
     }
@@ -139,7 +131,7 @@ SQL);
     {
         return $this->all(<<<'SQL'
 WITH versements AS (
-    SELECT date(date_debut) AS jour, moto_id, livreur_id, SUM(recette) AS versement
+    SELECT DATE(date_debut) AS jour, moto_id, livreur_id, SUM(recette) AS versement
     FROM tournees
     GROUP BY jour, moto_id, livreur_id
 ),
@@ -154,7 +146,7 @@ detail AS (
     FROM versements v
 )
 SELECT d.jour,
-       l.nom || ' ' || l.prenom AS livreur,
+       CONCAT(l.nom, ' ', l.prenom) AS livreur,
        m.immatriculation,
        d.versement,
        d.minimum,
